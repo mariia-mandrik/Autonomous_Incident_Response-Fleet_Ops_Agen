@@ -21,10 +21,11 @@ class TransactionExtraction(BaseModel):
   )
 
 class Investigation(BaseModel):
-  service_mistake: bool = Field(description="виноват ли сервис")
-  system_error: bool = Field(description="была ли ошибка системы")
+  service_mistake: bool = Field(description="чи це провина сервісу")
+  system_error: bool = Field(description="чи була помилка системи")
+  amount: float = Field(description="Сума транзакції")
   compensation : str | None = Field(
-      default=None, description="какой размер компенсации положен"
+      default=None, description="яка компенсація відповідає випадку"
   )
 
 class State(TypedDict):
@@ -60,10 +61,10 @@ def get_trip_history(state: State) -> dict:
                   "to": "Kyiv International Airport (Zhuliany)"
                 },
                 "fare": {
-                  "amount": 350.00,
+                  "amount": 50.00,
                   "currency": "UAH",
                   "payment_status": "charged_and_pending_refund",
-                  "charged_amount": 350.00
+                  "charged_amount": 50.00
                 },
                 "cancellation_reason": "Driver did not arrive at the pickup point",
                 "support_tickets": [
@@ -98,7 +99,8 @@ def investigation(state: State) -> State:
     result = structured_llm.invoke(state["messages"])
     return {"service_mistake": result.service_mistake,
             "system_error": result.system_error,
-            "compensation":  result.compensation
+            "compensation":  result.compensation,
+            "amount":result.amount
             }
 
 def choose_conversion(state: State) -> str:
@@ -156,7 +158,7 @@ state = graph.invoke(
 
 З мого рахунку було безпідставно списано кошти за поїздку, яка відбулася 14.07.2026 о 18:30 (маршрут: з вул. Хрещатик, 15 до пр-т Перемоги, 42).
 
-Спірна сума: 245 грн.
+Спірна сума: 50 грн.
 
 Деталі проблеми:
 
